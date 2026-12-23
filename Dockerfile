@@ -93,6 +93,7 @@ COPY --from=backend-builder /app/server-binary /app/server
 # PUBLIC_URL           Address people use to open Typserif. Needed for single sign-on and email links.
 # TRUST_PROXY_HEADERS  Set to "true" behind a reverse proxy to read X-Forwarded-For
 # GIT_CACHE_DIR        Disposable partial clones for Git servers other than GitHub and GitLab
+# BACKUP_DIR           Folder for backups that stay on this server (default here: /data/backups)
 # SMTP_PROVIDER        "google" fills in the Gmail server and port
 # SMTP_HOST, SMTP_PORT, SMTP_SECURITY, SMTP_USERNAME, SMTP_PASSWORD, SMTP_FROM
 #                      Outgoing mail for sign-in codes, verification, password reset and invitations
