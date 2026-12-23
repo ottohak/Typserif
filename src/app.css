@@ -150,6 +150,19 @@ body {
   color: var(--color-ink);
 }
 
+/* iOS launches an installed app in portrait one safe-area inset short: the viewport
+   reports the screen minus the top inset and stays that way until the phone is
+   rotated, leaving a band at the bottom as tall as the status bar. 100vh is the full
+   screen there (github.com/LivingSparks10/ios-pwa-status-bar-gap), and iOS grows the
+   view to it within a second. A browser tab keeps 100dvh above, so the toolbars do
+   not cut off the bottom of the page. */
+@media (display-mode: standalone), (display-mode: fullscreen) {
+  html,
+  body {
+    height: 100vh;
+  }
+}
+
 /* Lift bottom-anchored widgets off the iOS home indicator. The inset is capped at
    the 34pt home indicator: iOS Safari reports its bottom toolbar as part of the
    inset (about 96pt) and keeps that value around after the toolbar hid itself,
