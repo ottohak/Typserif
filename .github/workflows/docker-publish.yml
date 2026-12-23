@@ -21,7 +21,7 @@ concurrency:
 
 env:
   REGISTRY: ghcr.io
-  IMAGE_NAME: sudotea/typserif
+  IMAGE_NAME: ottohak/typserif
   CACHE_BRANCH: ${{ github.ref == 'refs/heads/main' && 'main' || 'dev' }}
 
 jobs:
@@ -32,10 +32,7 @@ jobs:
         include:
           - platform: linux/amd64
             arch: amd64
-            runner: blacksmith-4vcpu-ubuntu-2604
-          - platform: linux/arm64
-            arch: arm64
-            runner: blacksmith-4vcpu-ubuntu-2404-arm
+            runner: ubuntu-latest
     runs-on: ${{ matrix.runner }}
 
     steps:
@@ -88,7 +85,7 @@ jobs:
 
   publish:
     needs: build
-    runs-on: blacksmith-4vcpu-ubuntu-2604
+    runs-on: ubuntu-latest
 
     steps:
       - name: Download the image digests
