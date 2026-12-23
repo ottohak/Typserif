@@ -91,7 +91,7 @@
             <li class="flex items-center gap-3 px-4 py-3">
                 <Icon icon={target.kind === 's3' ? 'mdi:bucket-outline' : target.kind === 'folder' ? 'mdi:folder-outline' : 'mdi:folder-network-outline'} class="text-xl text-[var(--color-ink-muted)]" />
                 <div class="min-w-0 flex-1">
-                    <p class="truncate text-sm font-medium text-[var(--color-ink)]">{target.name} <span class="font-normal text-[var(--color-ink-muted)]">· {target.owner_name ?? 'Your drive'} · {target.schedule === 'daily' ? 'every day' : 'every week'}, keeps {target.keep_count}</span></p>
+                    <p class="truncate text-sm font-medium text-[var(--color-ink)]">{target.name} <span class="font-normal text-[var(--color-ink-muted)]">· {target.owner_name ?? 'Your drive'} · {target.schedule === 'hourly' ? 'every hour' : target.schedule === 'daily' ? 'every day' : 'every week'}{target.kind === 'folder' ? ', mirrors the folder' : `, keeps ${target.keep_count}`}</span></p>
                     <p class="truncate text-xs text-[var(--color-ink-muted)]">{describeLocation(target, folderRoot)}</p>
                     <p class="truncate text-xs {target.last_status?.startsWith('Failed') ? 'text-[var(--color-danger)]' : 'text-[var(--color-ink-muted)]'}">
                         {target.last_run_at ? `${formatTimestamp(target.last_run_at)}: ${target.last_status}` : 'Not run yet'}

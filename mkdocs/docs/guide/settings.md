@@ -87,10 +87,10 @@ The **Trash** card shows how many items are in your trash and how long they are 
 ## Backups
 
 - **Download ZIP** saves your whole drive at once: documents as `.typ` and `.tex` files, projects as folders, drawings as `.excalidraw` files and uploads as they are. In a team space it downloads the team's drive.
-- **New backup** sends a ZIP of your drive or a team's drive to another place every day or week, and keeps the last few, deleting older ones it made:
+- **New backup** saves a ZIP of your drive or a team's drive to another place every hour, day or week, and keeps the last few, deleting older ones it made:
     - **WebDAV**, such as a Nextcloud or ownCloud folder or a NAS. Use the folder's WebDAV address and an app password.
     - **S3-compatible** storage, such as Amazon S3, Backblaze B2, Cloudflare R2 or MinIO, with an access key.
-    - **Folder on this server**, such as a disk mounted into the container. It needs no password. Enter a folder name to keep backups in its own folder, or leave it empty for the backup folder itself; where that folder is, the form shows and the administrator sets `BACKUP_DIR`. A copy on the same machine helps against mistakes in Typserif, not against a lost server, so copy it elsewhere too.
+    - **Folder on this server**, such as a disk mounted into the container. It needs no password. The drive is unpacked there as plain files (`Drive/…` with documents as `.typ` and `.tex` files, projects as folders, uploads as they are) and every backup replaces them, so the folder always shows the current state and keeps no history. Enter a folder name to put it in its own folder, or leave it empty for the backup folder itself; where that folder is, the form shows and the administrator sets `BACKUP_DIR`. A copy on the same machine helps against mistakes in Typserif, not against a lost server, so copy it elsewhere too.
 - **Back up now** runs one straight away; the list shows when each backup last ran and whether it worked. Passwords and keys are stored encrypted. Enter them again when you change the address, bucket or username.
 - Addresses on private networks are refused unless your administrator allows them with `REMOTE_URLS_ALLOW_PRIVATE`.
 

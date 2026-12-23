@@ -75,7 +75,7 @@
                 <input bind:value={folderName} maxlength="200" autocomplete="off" placeholder="my-drive" class={inputClass} />
             </label>
             <p class="text-xs text-[var(--color-ink-muted)]">
-                The ZIP files go into <code class="break-all">{folderRoot || 'the backup folder'}{folderName.trim() ? `/${folderName.trim().replace(/^\/+|\/+$/g, '')}` : ''}</code> on the server. Leave the name empty to use the backup folder itself, or set <code>BACKUP_DIR</code> to store them somewhere else. Letters, numbers, dashes, underscores, spaces and slashes are allowed.
+                The drive goes into <code class="break-all">{folderRoot || 'the backup folder'}{folderName.trim() ? `/${folderName.trim().replace(/^\/+|\/+$/g, '')}` : ''}</code> on the server as plain files: <code>Drive/…</code> with your documents as .typ and .tex files, projects as folders and uploads as they are. Every backup replaces what is there, so the folder always shows the current state. Leave the name empty to use the backup folder itself, or set <code>BACKUP_DIR</code> to store it somewhere else. Letters, numbers, dashes, underscores, spaces and slashes are allowed.
             </p>
         {:else}
             <label class={fieldClass}>Endpoint<input bind:value={s3.endpoint} required type="url" placeholder="https://s3.us-west-002.backblazeb2.com" class="{inputClass} !max-w-none" /></label>
@@ -90,9 +90,11 @@
         <div class="flex gap-2">
             <label class="{fieldClass} flex-1">
                 How often
-                <select bind:value={draft.schedule} class={inputClass}><option value="daily">Every day</option><option value="weekly">Every week</option></select>
+                <select bind:value={draft.schedule} class={inputClass}><option value="hourly">Every hour</option><option value="daily">Every day</option><option value="weekly">Every week</option></select>
             </label>
-            <label class="{fieldClass} flex-1">Keep the last<input bind:value={draft.keep_count} type="number" min="1" max="60" class={inputClass} /></label>
+            {#if draft.kind !== 'folder'}
+                <label class="{fieldClass} flex-1">Keep the last<input bind:value={draft.keep_count} type="number" min="1" max="60" class={inputClass} /></label>
+            {/if}
         </div>
         {#if errorMessage}<p class="text-xs text-[var(--color-danger)]">{errorMessage}</p>{/if}
     </form>

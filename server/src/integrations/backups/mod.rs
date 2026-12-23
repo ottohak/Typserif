@@ -20,7 +20,7 @@ use crate::AppState;
 type ApiError = (StatusCode, String);
 
 const SECRET_NAME: &str = "backup-secret";
-const CHECK_INTERVAL: Duration = Duration::from_secs(60 * 60);
+const CHECK_INTERVAL: Duration = Duration::from_secs(15 * 60);
 const MAX_TARGETS: i64 = 5;
 const MAX_KEEP: i64 = 60;
 
@@ -80,8 +80,8 @@ fn validate(request: &TargetRequest) -> Result<(), ApiError> {
     if request.name.trim().is_empty() || request.name.chars().count() > 60 {
         return Err(bad_request("Names are 1 to 60 characters"));
     }
-    if !matches!(request.schedule.as_str(), "daily" | "weekly") {
-        return Err(bad_request("Back up daily or weekly"));
+    if !matches!(request.schedule.as_str(), "hourly" | "daily" | "weekly") {
+        return Err(bad_request("Back up every hour, day or week"));
     }
     if !(1..=MAX_KEEP).contains(&request.keep_count) {
         return Err(bad_request(format!("Keep between 1 and {MAX_KEEP} backups")));
@@ -275,7 +275,7 @@ pub async fn run_now(State(state): State<AppState>, SignedInUser(user_id): Signe
 async fn upload(state: &AppState, target: &TargetRow, file_name: &str, data: Vec<u8>) -> Result<(), String> {
     let keep = target.keep_count.max(1) as usize;
     if target.kind == "folder" {
-        return destinations::upload_local(&target.location, file_name, data, keep).await;
+        return destinations::mirror_local(&target.location, data).await;
     }
     let secret = target
         .sealed_secret
@@ -299,6 +299,10 @@ async fn run_backup(state: &AppState, target: TargetRow) {
         Err((_, message)) => Err(message),
     };
     let status = match &outcome {
+        Ok(()) if target.kind == "folder" => {
+            let folder = destinations::local_folder(&target.location).map(|folder| folder.display().to_string()).unwrap_or_else(|_| target.location.clone());
+            format!("Saved into {folder}")
+        }
         Ok(()) => format!("Saved {file_name}"),
         Err(error) => {
             tracing::warn!("Backup {} failed: {error}", target.name);
@@ -317,18 +321,22 @@ fn is_due(target: &TargetRow) -> bool {
     let Some(last) = target.last_run_at.as_deref().and_then(|value| chrono::NaiveDateTime::parse_from_str(value, "%Y-%m-%d %H:%M:%S").ok()) else {
         return true;
     };
-    let gap = if target.schedule == "daily" { chrono::Duration::hours(23) } else { chrono::Duration::days(7) - chrono::Duration::hours(1) };
+    let gap = match target.schedule.as_str() {
+        "hourly" => chrono::Duration::minutes(55),
+        "daily" => chrono::Duration::hours(23),
+        _ => chrono::Duration::days(7) - chrono::Duration::hours(1),
+    };
     chrono::Utc::now().naive_utc() - last >= gap
 }
 
 pub fn spawn_schedule(state: AppState) {
     tokio::spawn(async move {
         loop {
-            tokio::time::sleep(CHECK_INTERVAL).await;
             let targets = sqlx::query_as::<_, TargetRow>(sql(SELECT_TARGETS)).fetch_all(&state.db).await.unwrap_or_default();
             for target in targets.into_iter().filter(is_due) {
                 run_backup(&state, target).await;
             }
+            tokio::time::sleep(CHECK_INTERVAL).await;
         }
     });
 }

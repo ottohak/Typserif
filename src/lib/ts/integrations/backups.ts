@@ -1,5 +1,5 @@
 export type BackupKind = 's3' | 'webdav' | 'folder';
-export type BackupSchedule = 'daily' | 'weekly';
+export type BackupSchedule = 'hourly' | 'daily' | 'weekly';
 
 export interface BackupTarget {
     id: string;

@@ -1,7 +1,7 @@
 {
 	"name": "typserif",
 	"private": true,
-	"version": "2.5.5",
+	"version": "2.5.6",
 	"type": "module",
 	"imports": {
 		"#lib/ts/*": "./src/lib/ts/*.ts",

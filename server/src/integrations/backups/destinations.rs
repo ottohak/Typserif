@@ -133,36 +133,87 @@ pub fn local_folder(location: &str) -> Result<PathBuf, String> {
     folder_inside(&local_root(), location)
 }
 
-/// Writes the archive into a folder on this server and keeps the newest `keep` files.
-pub async fn upload_local(location: &str, file_name: &str, data: Vec<u8>, keep: usize) -> Result<(), String> {
+/// Mirror for backups that stay on this server: the archive is unpacked as plain
+/// files (`Drive/<folder>/<title>.typ`, …) so the folder always holds the current
+/// state, and every run replaces the entries the archive carries.
+pub async fn mirror_local(location: &str, archive: Vec<u8>) -> Result<(), String> {
     let folder = local_folder(location)?;
-    let file_name = file_name.to_string();
-    tokio::task::spawn_blocking(move || -> Result<(), String> {
-        std::fs::create_dir_all(&folder).map_err(|error| format!("Could not create {}: {error}", folder.display()))?;
-        let target = folder.join(&file_name);
-        // Write next to the target first, so an interrupted backup leaves no half ZIP behind.
-        let partial = folder.join(format!(".{file_name}.part"));
-        std::fs::write(&partial, &data).map_err(|error| format!("Could not write {}: {error}", partial.display()))?;
-        std::fs::rename(&partial, &target).map_err(|error| {
-            let _ = std::fs::remove_file(&partial);
-            format!("Could not write {}: {error}", target.display())
-        })?;
-        let mut names: Vec<String> = std::fs::read_dir(&folder)
-            .map_err(|error| format!("Could not read {}: {error}", folder.display()))?
-            .filter_map(|entry| entry.ok())
-            .filter(|entry| entry.file_type().map(|kind| kind.is_file()).unwrap_or(false))
-            .filter_map(|entry| entry.file_name().into_string().ok())
-            .filter(|name| name.starts_with(FILE_PREFIX) && name.ends_with(".zip"))
-            .collect();
-        names.sort();
-        let surplus = names.len().saturating_sub(keep);
-        for name in names.into_iter().take(surplus) {
-            let _ = std::fs::remove_file(folder.join(name));
+    tokio::task::spawn_blocking(move || mirror_blocking(&folder, &archive))
+        .await
+        .map_err(|error| error.to_string())?
+}
+
+fn mirror_blocking(folder: &Path, archive: &[u8]) -> Result<(), String> {
+    std::fs::create_dir_all(folder).map_err(|error| format!("Could not create {}: {error}", folder.display()))?;
+    let staging = folder.join(format!(".typserif-mirror-{}", uuid::Uuid::new_v4().simple()));
+    let result = unpack_into(archive, &staging).and_then(|()| swap_entries(&staging, folder));
+    let _ = std::fs::remove_dir_all(&staging);
+    result?;
+    // Earlier builds wrote one ZIP per run into this folder; the mirror replaces them.
+    if let Ok(entries) = std::fs::read_dir(folder) {
+        for entry in entries.flatten() {
+            let name = entry.file_name().to_string_lossy().to_string();
+            if name.starts_with(FILE_PREFIX) && name.ends_with(".zip") {
+                let _ = std::fs::remove_file(entry.path());
+            }
         }
-        Ok(())
-    })
-    .await
-    .map_err(|error| error.to_string())?
+    }
+    Ok(())
+}
+
+fn unpack_into(archive: &[u8], folder: &Path) -> Result<(), String> {
+    let mut zip_archive = zip::ZipArchive::new(std::io::Cursor::new(archive))
+        .map_err(|error| format!("The backup archive could not be read: {error}"))?;
+    std::fs::create_dir_all(folder).map_err(|error| format!("Could not create {}: {error}", folder.display()))?;
+    for index in 0..zip_archive.len() {
+        let mut entry = zip_archive.by_index(index).map_err(|error| format!("The backup archive could not be read: {error}"))?;
+        if entry.is_symlink() {
+            continue;
+        }
+        // Only plain names inside the folder: no absolute paths, no `..`.
+        let Some(relative) = entry.enclosed_name().map(|path| path.to_path_buf()) else {
+            continue;
+        };
+        let target = folder.join(&relative);
+        if entry.is_dir() {
+            std::fs::create_dir_all(&target).map_err(|error| format!("Could not create {}: {error}", target.display()))?;
+            continue;
+        }
+        if let Some(parent) = target.parent() {
+            std::fs::create_dir_all(parent).map_err(|error| format!("Could not create {}: {error}", parent.display()))?;
+        }
+        let mut file = std::fs::File::create(&target).map_err(|error| format!("Could not write {}: {error}", target.display()))?;
+        std::io::copy(&mut entry, &mut file).map_err(|error| format!("Could not write {}: {error}", target.display()))?;
+    }
+    Ok(())
+}
+
+/// Replaces each entry the archive produced (`Drive`, …) inside the backup folder
+/// and leaves everything else next to it alone. The previous copy is moved aside
+/// first, so a failed write never leaves half a tree in place.
+fn swap_entries(staging: &Path, folder: &Path) -> Result<(), String> {
+    let suffix = uuid::Uuid::new_v4().simple().to_string();
+    for entry in std::fs::read_dir(staging).map_err(|error| format!("Could not read {}: {error}", staging.display()))? {
+        let entry = entry.map_err(|error| format!("Could not read {}: {error}", staging.display()))?;
+        let name = entry.file_name();
+        let target = folder.join(&name);
+        let previous = folder.join(format!(".{}.old-{suffix}", name.to_string_lossy()));
+        if target.exists() {
+            std::fs::rename(&target, &previous).map_err(|error| format!("Could not replace {}: {error}", target.display()))?;
+        }
+        if let Err(error) = std::fs::rename(entry.path(), &target) {
+            if previous.exists() {
+                let _ = std::fs::rename(&previous, &target);
+            }
+            return Err(format!("Could not write {}: {error}", target.display()));
+        }
+        if previous.is_dir() {
+            let _ = std::fs::remove_dir_all(&previous);
+        } else if previous.exists() {
+            let _ = std::fs::remove_file(&previous);
+        }
+    }
+    Ok(())
 }
 
 fn webdav_agent() -> ureq::Agent {
@@ -251,6 +302,47 @@ mod tests {
         assert!(folder_inside(root, "a/b/c/d").is_err());
         assert!(folder_inside(root, "team:1").is_err());
         assert!(folder_inside(root, "C:\\temp").is_err());
+    }
+
+    fn zip_of(files: &[(&str, &str)]) -> Vec<u8> {
+        use std::io::Write;
+        let mut writer = zip::ZipWriter::new(std::io::Cursor::new(Vec::new()));
+        let options = zip::write::SimpleFileOptions::default();
+        for (path, text) in files {
+            writer.start_file(*path, options).unwrap();
+            writer.write_all(text.as_bytes()).unwrap();
+        }
+        writer.finish().unwrap().into_inner()
+    }
+
+    #[test]
+    fn a_folder_backup_mirrors_the_drive() {
+        let root = tempfile::tempdir().unwrap();
+        let folder = root.path().join("my-drive");
+        std::fs::create_dir_all(&folder).unwrap();
+        std::fs::write(folder.join("notes-for-me.txt"), "mine").unwrap();
+        mirror_blocking(&folder, &zip_of(&[("Drive/Notes/old.typ", "= Old"), ("Drive/Notes/Keep.typ", "= Kept")])).unwrap();
+        assert_eq!(std::fs::read_to_string(folder.join("Drive/Notes/old.typ")).unwrap(), "= Old");
+        mirror_blocking(&folder, &zip_of(&[("Drive/Notes/new.typ", "= New")])).unwrap();
+        assert!(folder.join("Drive/Notes/new.typ").exists());
+        assert!(!folder.join("Drive/Notes/old.typ").exists());
+        assert!(!folder.join("Drive/Notes/Keep.typ").exists());
+        assert_eq!(std::fs::read_to_string(folder.join("notes-for-me.txt")).unwrap(), "mine");
+        std::fs::write(folder.join("typserif-backup-2026-01-01-000000.zip"), "old").unwrap();
+        mirror_blocking(&folder, &zip_of(&[("Drive/Notes/new.typ", "= New")])).unwrap();
+        assert!(!folder.join("typserif-backup-2026-01-01-000000.zip").exists());
+        let leftovers: Vec<String> = std::fs::read_dir(&folder).unwrap().filter_map(|entry| entry.ok()).map(|entry| entry.file_name().to_string_lossy().to_string()).filter(|name| name.starts_with('.')).collect();
+        assert!(leftovers.is_empty(), "{leftovers:?}");
+    }
+
+    #[test]
+    fn a_folder_backup_ignores_names_that_climb_out() {
+        let root = tempfile::tempdir().unwrap();
+        let folder = root.path().join("my-drive");
+        mirror_blocking(&folder, &zip_of(&[("../outside.txt", "no"), ("Drive/ok.typ", "= Fine")])).unwrap();
+        assert!(folder.join("Drive/ok.typ").exists());
+        assert!(!root.path().join("outside.txt").exists());
+        assert!(!folder.join("outside.txt").exists());
     }
 
     #[test]
