@@ -36,7 +36,7 @@
 {#if gateState === 'open'}
     {@render children()}
 {:else}
-    <div class="min-h-screen flex items-center justify-center bg-[var(--color-surface-muted)] px-4">
+    <div class="min-h-full flex items-center justify-center bg-[var(--color-surface-muted)] px-4">
         <div class="w-full max-w-sm rounded-xl border border-[var(--color-line)] bg-[var(--color-surface)] p-8 text-center shadow-xl">
             {#if gateState === 'checking'}
                 <p class="text-sm text-[var(--color-ink-muted)] animate-pulse">Opening...</p>

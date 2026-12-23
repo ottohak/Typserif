@@ -279,31 +279,31 @@
 
 <header class="flex flex-col border-b border-[var(--theme-border)] bg-[var(--theme-bg)] text-[var(--theme-text)] backdrop-blur-md select-none w-full relative z-[70]" style="background-color: var(--theme-bg); color: var(--theme-text); border-color: var(--theme-border);">
 	
-	<div class="flex items-center justify-between px-4 py-2.5">
-		<div class="flex items-center gap-3">
+	<div class="flex flex-col gap-1.5 px-3 py-2 md:flex-row md:items-center md:justify-between md:gap-3 md:px-4 md:py-2.5">
+		<div class="flex min-w-0 flex-1 items-center gap-2 md:gap-3">
 			<button 
 				onclick={() => goto('/drive')} 
-				class="p-1.5 text-[var(--color-ink-muted)] hover:text-[var(--color-ink)] rounded-md hover:bg-[var(--color-surface-sunken)] transition-colors"
+				class="shrink-0 p-1.5 text-[var(--color-ink-muted)] hover:text-[var(--color-ink)] rounded-md hover:bg-[var(--color-surface-sunken)] transition-colors"
 				aria-label="Back to dashboard"
 				title="Drive"
 			>
 				<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
 			</button>
 			
-			<div class="flex flex-col gap-0.5">
-				<div class="flex items-center gap-2">
-					<h1 class="text-[16px] font-semibold text-[var(--color-ink)] tracking-tight truncate max-w-[200px] md:max-w-xs" title={title}>
+			<div class="flex min-w-0 flex-1 flex-col gap-0.5">
+				<div class="flex min-w-0 items-center gap-2">
+					<h1 class="min-w-0 truncate text-[16px] font-semibold text-[var(--color-ink)] tracking-tight md:max-w-xs" title={title}>
 						{title}
 					</h1>
 					{#if saveStatus !== 'idle'}
-						<span class="flex items-center gap-1 text-xs {saveStatus === 'error' ? 'text-[var(--color-danger)]' : 'text-[var(--color-ink-muted)]'}">
+						<span class="flex shrink-0 items-center gap-1 text-xs {saveStatus === 'error' ? 'text-[var(--color-danger)]' : 'text-[var(--color-ink-muted)]'}">
 							<Icon icon={saveStatusIcons[saveStatus]} class="text-sm {saveStatus === 'saving' ? 'animate-spin' : ''}" />
 							{saveStatusLabels[saveStatus]}
 						</span>
 					{/if}
 				</div>
 
-				<div class="flex items-center gap-0.5 text-[13px] font-medium text-[var(--color-ink-muted)] -ml-1 action-menu-container">
+				<div class="flex items-center gap-0.5 whitespace-nowrap text-[13px] font-medium text-[var(--color-ink-muted)] -ml-1 action-menu-container">
 					<div class="relative">
 						<button 
 							onclick={(e) => { e.stopPropagation(); activeMenu = activeMenu === 'file' ? null : 'file'; }} 
@@ -437,19 +437,19 @@
 			</div>
 		</div>
 
-		<div class="flex items-center gap-1.5">
+		<div class="flex flex-wrap items-center justify-end gap-0.5 md:shrink-0 md:gap-1.5">
 			<CollaboratorAvatars />
 			<div class="mx-1 w-px h-5 bg-[var(--color-line)]"></div>
 			<NotificationsBell />
-			<HeaderTypstLinks />
+			<span class="hidden md:contents"><HeaderTypstLinks /></span>
 			<div class="mx-1 w-px h-5 bg-[var(--color-line)]"></div>
 			{#if !readOnly}
-				<HeaderIconButton icon="mdi:history" label="Version history" onclick={() => goto(`/doc/${docId}/history`)} />
-				<PresentMenu onpresent={(layout) => (presentationLayout = layout)} />
-				<HeaderIconButton icon="mdi:share-variant-outline" label="Share" onclick={() => (isShareModalOpen = true)} />
+				<span class="hidden md:contents"><HeaderIconButton icon="mdi:history" label="Version history" onclick={() => goto(`/doc/${docId}/history`)} /></span>
+				<span class="hidden md:contents"><PresentMenu onpresent={(layout) => (presentationLayout = layout)} /></span>
+				<span class="hidden md:contents"><HeaderIconButton icon="mdi:share-variant-outline" label="Share" onclick={() => (isShareModalOpen = true)} /></span>
 			{/if}
 			{#if role !== 'viewer'}
-				<HeaderIconButton icon="mdi:format-list-bulleted" label="Outline" active={$outlineVisibleStore} onclick={() => ($outlineVisibleStore = !$outlineVisibleStore)} />
+				<span class="hidden md:contents"><HeaderIconButton icon="mdi:format-list-bulleted" label="Outline" active={$outlineVisibleStore} onclick={() => ($outlineVisibleStore = !$outlineVisibleStore)} /></span>
 			{/if}
 			<HeaderIconButton icon="mdi:comment-outline" label="Comments" active={$commentsSidebarOpen} onclick={() => ($commentsSidebarOpen = !$commentsSidebarOpen)} />
 			{#if canComment}

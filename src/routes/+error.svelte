@@ -25,7 +25,7 @@
 	<title>{copy.title} - {$brandingStore.site_name}</title>
 </svelte:head>
 
-<main class="flex min-h-screen flex-col items-center justify-center px-4 py-16">
+<main class="flex min-h-full flex-col items-center justify-center px-4 py-16">
 	<a href="/" class="mb-10 flex items-center gap-2.5 text-[var(--color-ink)]">
 		<SiteLogo boxClass="h-8 w-8 rounded-lg" imageClass="h-5 w-5" />
 		<span class="text-lg font-semibold tracking-tight">{$brandingStore.site_name}</span>

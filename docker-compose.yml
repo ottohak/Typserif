@@ -9,6 +9,8 @@ services:
         required: false
     volumes:
       - appdata:/data
+      # Backups on the host: uncomment this and set BACKUP_DIR=/backups in .env.
+      # - ./backups:/backups
 
   # Uncomment the db service below when using PostgreSQL (see the Database section in example.env).
   # db:

@@ -267,7 +267,7 @@
 	<meta property="og:title" content={`${documentTitle} - ${$brandingStore.site_name}`} />
 </svelte:head>
 
-<div class="flex flex-col h-screen relative" class:focus-mode={$focusModeStore}>
+<div class="flex flex-col h-full relative" class:focus-mode={$focusModeStore}>
 	<div data-focus-hidden class="contents">
 		<Toolbar title={documentTitle} docId={page.params.id ?? ''} {role} {language} />
 	</div>

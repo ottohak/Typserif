@@ -16,6 +16,7 @@
 	import Toasts from '#lib/components/Toasts.svelte';
 	import { reportPageLoad } from '#lib/ts/site/page-load';
 	import { retainPreviewCacheFor } from '#lib/ts/preview/cache';
+	import { registerServiceWorker } from '#lib/ts/pwa';
 
 	let { children } = $props();
 	let loaded = $state(false);
@@ -25,6 +26,7 @@
 
 	onMount(async () => {
 		installWorkspaceHeader();
+		registerServiceWorker();
 		loadBranding();
 		const setupRes = await fetch('/api/setup');
 		if (setupRes.ok) {
@@ -82,6 +84,7 @@
 	{/if}
 	<meta name="description" content={`${$brandingStore.site_name} - ${$brandingStore.tagline}`} />
 	<meta name="theme-color" content={currentColors.background} />
+	<meta name="apple-mobile-web-app-title" content={$brandingStore.site_name} />
 	<meta property="og:title" content={$brandingStore.site_name} />
 	<meta property="og:description" content={$brandingStore.tagline} />
 	<meta property="og:type" content="website" />
@@ -89,7 +92,7 @@
 
 {#if loaded}
 	<div
-		class="min-h-screen w-full flex flex-col bg-[var(--color-surface-muted)] text-[var(--color-ink)] font-sans transition-colors duration-200"
+		class="h-full w-full flex flex-col bg-[var(--color-surface-muted)] text-[var(--color-ink)] font-sans transition-colors duration-200"
 	>
 		{@render children()}
 	</div>
@@ -99,7 +102,7 @@
 	<ShortcutsDialog />
 	<Toasts />
 {:else}
-	<div class="min-h-screen w-full flex items-center justify-center bg-[var(--color-surface-muted)]">
+	<div class="h-full w-full flex items-center justify-center bg-[var(--color-surface-muted)]">
 		<div class="text-[var(--color-ink-muted)] font-medium animate-pulse">Loading {$brandingStore.site_name}...</div>
 	</div>
 {/if}

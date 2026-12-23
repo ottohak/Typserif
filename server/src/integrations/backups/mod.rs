@@ -100,12 +100,21 @@ fn validate(request: &TargetRequest) -> Result<(), ApiError> {
             }
             destinations::check_public(&request.location).map_err(bad_request)
         }
-        _ => Err(bad_request("Choose S3 or WebDAV")),
+        "folder" => destinations::local_folder(&request.location).map(|_| ()).map_err(bad_request),
+        _ => Err(bad_request("Choose S3, WebDAV or a folder on this server")),
     }
 }
 
+/// Folder backups are saved relative to the backup folder, without slashes around them.
+fn stored_location(request: &TargetRequest) -> String {
+    if request.kind == "folder" { request.location.trim().trim_matches('/').to_string() } else { request.location.clone() }
+}
+
 fn destination_changed(current: &TargetRow, request: &TargetRequest) -> bool {
-    current.kind != request.kind || current.location != request.location || current.username.as_deref().unwrap_or_default() != request.username.trim()
+    if current.kind != request.kind || current.location != stored_location(request) {
+        return true;
+    }
+    request.kind != "folder" && current.username.as_deref().unwrap_or_default() != request.username.trim()
 }
 
 async fn can_manage(state: &AppState, account_id: &str, user_id: &str) -> bool {
@@ -160,13 +169,31 @@ pub async fn list_targets(State(state): State<AppState>, SignedInUser(user_id): 
     Ok(Json(views))
 }
 
+#[derive(Serialize)]
+pub struct FolderView {
+    folder: String,
+}
+
+/// Where backups that stay on this server are saved. Shown in the backup form.
+pub async fn folder_info(SignedInUser(_user_id): SignedInUser) -> Json<FolderView> {
+    Json(FolderView { folder: destinations::local_root().display().to_string() })
+}
+
 pub async fn create_target(State(state): State<AppState>, SignedInUser(user_id): SignedInUser, Json(request): Json<TargetRequest>) -> Result<StatusCode, ApiError> {
     validate(&request)?;
     let account_id = request.account_id.clone().filter(|id| !id.is_empty()).unwrap_or_else(|| user_id.clone());
     if !can_manage(&state, &account_id, &user_id).await {
         return Err((StatusCode::FORBIDDEN, "You cannot add backups there".to_string()));
     }
-    let secret = request.secret.as_deref().filter(|secret| !secret.is_empty()).ok_or_else(|| bad_request("Enter the password or secret key"))?;
+    let secret = match request.kind.as_str() {
+        // A folder on this server needs no password or key.
+        "folder" => None,
+        _ => Some(sealed_secrets::seal(
+            &state.key,
+            SECRET_NAME,
+            request.secret.as_deref().filter(|secret| !secret.is_empty()).ok_or_else(|| bad_request("Enter the password or secret key"))?,
+        )),
+    };
     let (count,) = sqlx::query_as::<_, (i64,)>(sql("SELECT CAST(COUNT(*) AS BIGINT) FROM backup_targets WHERE account_id = $1"))
         .bind(&account_id)
         .fetch_one(&state.db)
@@ -175,6 +202,7 @@ pub async fn create_target(State(state): State<AppState>, SignedInUser(user_id):
     if count >= MAX_TARGETS {
         return Err(bad_request(format!("There can be up to {MAX_TARGETS} backup places")));
     }
+    let username = (request.kind != "folder").then(|| request.username.trim());
     sqlx::query(sql(
         "INSERT INTO backup_targets (id, account_id, name, kind, location, username, sealed_secret, schedule, keep_count, created_at) \
          VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)",
@@ -183,9 +211,9 @@ pub async fn create_target(State(state): State<AppState>, SignedInUser(user_id):
     .bind(&account_id)
     .bind(request.name.trim())
     .bind(&request.kind)
-    .bind(&request.location)
-    .bind(request.username.trim())
-    .bind(sealed_secrets::seal(&state.key, SECRET_NAME, secret))
+    .bind(stored_location(&request))
+    .bind(username)
+    .bind(secret)
     .bind(&request.schedule)
     .bind(request.keep_count)
     .bind(crate::db::timestamp_now())
@@ -203,20 +231,25 @@ pub async fn update_target(
 ) -> Result<StatusCode, ApiError> {
     let current = managed_target(&state, &id, &user_id).await?;
     validate(&request)?;
-    let sealed = match request.secret.as_deref().filter(|secret| !secret.is_empty()) {
-        Some(secret) => Some(sealed_secrets::seal(&state.key, SECRET_NAME, secret)),
-        None if destination_changed(&current, &request) => {
-            return Err(bad_request("Enter the password or secret key again when you change where the backup goes"));
-        }
-        None => current.sealed_secret,
+    let sealed = match request.kind.as_str() {
+        // Nothing secret to keep for a folder on this server.
+        "folder" => None,
+        _ => match request.secret.as_deref().filter(|secret| !secret.is_empty()) {
+            Some(secret) => Some(sealed_secrets::seal(&state.key, SECRET_NAME, secret)),
+            None if destination_changed(&current, &request) => {
+                return Err(bad_request("Enter the password or secret key again when you change where the backup goes"));
+            }
+            None => current.sealed_secret,
+        },
     };
+    let username = (request.kind != "folder").then(|| request.username.trim());
     sqlx::query(sql(
         "UPDATE backup_targets SET name = $1, kind = $2, location = $3, username = $4, sealed_secret = $5, schedule = $6, keep_count = $7 WHERE id = $8",
     ))
     .bind(request.name.trim())
     .bind(&request.kind)
-    .bind(&request.location)
-    .bind(request.username.trim())
+    .bind(stored_location(&request))
+    .bind(username)
     .bind(sealed)
     .bind(&request.schedule)
     .bind(request.keep_count)
@@ -240,13 +273,16 @@ pub async fn run_now(State(state): State<AppState>, SignedInUser(user_id): Signe
 }
 
 async fn upload(state: &AppState, target: &TargetRow, file_name: &str, data: Vec<u8>) -> Result<(), String> {
+    let keep = target.keep_count.max(1) as usize;
+    if target.kind == "folder" {
+        return destinations::upload_local(&target.location, file_name, data, keep).await;
+    }
     let secret = target
         .sealed_secret
         .as_deref()
         .and_then(|sealed| sealed_secrets::open(&state.key, SECRET_NAME, sealed))
         .ok_or("The saved password could not be read. Enter it again.")?;
     let credentials = Credentials { username: target.username.clone().unwrap_or_default(), secret };
-    let keep = target.keep_count.max(1) as usize;
     match target.kind.as_str() {
         "s3" => {
             let location: S3Location = serde_json::from_str(&target.location).map_err(|error| error.to_string())?;

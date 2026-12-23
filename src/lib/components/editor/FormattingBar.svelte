@@ -120,19 +120,19 @@
 			{/each}
 		</select>
 
-		<div class="flex items-center gap-1">
+		<div class="flex flex-wrap items-center gap-1">
 			<ToolbarButton icon="mdi:format-bold" title={withShortcut('Bold', 'bold')} onclick={() => format('*', '*', 'bold')} />
 			<ToolbarButton icon="mdi:format-italic" title={withShortcut('Italic', 'italic')} onclick={() => format('_', '_', 'italic')} />
 			<ToolbarButton icon="mdi:code-tags" title={withShortcut('Code', 'code')} onclick={() => format('`', '`', 'code')} />
 			<ToolbarButton icon="mdi:format-quote-close" title="Quote" onclick={() => $editorViewStore && insertQuote($editorViewStore)} />
-			<div class="w-px h-4 mx-1 bg-[var(--color-line)]"></div>
+			<div class="hidden w-px h-4 mx-1 bg-[var(--color-line)] md:block"></div>
 			<ToolbarButton icon="mdi:sigma" title={withShortcut('Math (Inline)', 'inlineMath')} onclick={() => format('$ ', ' $', 'x = y')} />
 			<ToolbarButton icon="mdi:math-integral" title="Math (Block)" onclick={() => format('$ \n  ', '\n$ ', 'x = y')} />
 			<MathQuickAdd language="typst" />
-			<div class="w-px h-4 mx-1 bg-[var(--color-line)]"></div>
+			<div class="hidden w-px h-4 mx-1 bg-[var(--color-line)] md:block"></div>
 			<ToolbarButton icon="mdi:format-list-bulleted" title="Bullet List" onclick={() => format('- ', '', 'List item')} />
 			<ToolbarButton icon="mdi:format-list-numbered" title="Numbered List" onclick={() => format('+ ', '', 'Numbered item')} />
-			<div class="w-px h-4 mx-1 bg-[var(--color-line)]"></div>
+			<div class="hidden w-px h-4 mx-1 bg-[var(--color-line)] md:block"></div>
 			<input type="file" bind:this={fileInput} onchange={handleUpload} class="hidden" accept="image/*,.ttf,.otf" />
 			<ToolbarButton icon="mdi:image-plus" title="Upload Image / Font" onclick={() => fileInput?.click()} />
 			<div class="relative">
@@ -157,7 +157,7 @@
 		</button>
 	{/if}
 
-	<div class="flex items-center gap-1">
+	<div class="flex flex-wrap items-center gap-1">
 		{#if canComment}
 			<ToolbarButton icon="mdi:comment-plus-outline" title={withShortcut('Comment on selection', 'addComment')} onclick={startCommentOnSelection} />
 		{/if}
@@ -167,9 +167,9 @@
 		{/if}
 	</div>
 
-	<div class="w-px h-4 bg-[var(--color-line)]"></div>
+	<div class="hidden w-px h-4 bg-[var(--color-line)] md:block"></div>
 
-	<div class="flex items-center gap-2">
+	<div class="flex flex-wrap items-center gap-2">
 		<label for="font-select" class="hidden xl:inline text-[11px] font-semibold uppercase tracking-wider opacity-60">Font</label>
 		<select
 			id="font-select"
@@ -191,7 +191,7 @@
 	</div>
 
 	{#if !readOnly}
-		<div class="w-px h-4 bg-[var(--color-line)]"></div>
+		<div class="hidden w-px h-4 bg-[var(--color-line)] md:block"></div>
 		<button
 			onclick={onOpenPageSettings}
 			title="Page settings"

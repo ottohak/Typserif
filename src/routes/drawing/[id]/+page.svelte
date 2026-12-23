@@ -168,7 +168,7 @@
 
 <svelte:window onclick={() => (showMenu = false)} />
 
-<div class="flex h-screen flex-col">
+<div class="flex h-full flex-col">
 	<header class="flex items-center gap-3 border-b border-[var(--color-line)] bg-[var(--color-surface)] px-4 py-2">
 		<a href="/drive" title="Back to the drive" aria-label="Back to the drive" class="rounded p-1.5 text-[var(--color-ink-muted)] hover:bg-[var(--color-surface-sunken)]"><Icon icon="mdi:arrow-left" class="text-lg" /></a>
 		<Icon icon="mdi:draw" class="text-xl text-orange-500" />

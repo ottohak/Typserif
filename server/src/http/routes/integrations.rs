@@ -6,6 +6,7 @@ pub fn routes() -> Router<AppState> {
     Router::new()
         .route("/grammar", get(integrations::grammar::status).post(integrations::grammar::check))
         .route("/backups", get(integrations::backups::list_targets).post(integrations::backups::create_target))
+        .route("/backups/folder", get(integrations::backups::folder_info))
         .route("/backups/{id}", put(integrations::backups::update_target).delete(integrations::backups::delete_target))
         .route("/backups/{id}/run", post(integrations::backups::run_now))
         .route("/app-passwords", get(integrations::webdav::app_passwords::list).post(integrations::webdav::app_passwords::create))

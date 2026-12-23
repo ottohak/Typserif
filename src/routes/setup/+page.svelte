@@ -53,7 +53,7 @@
     <title>Setup - Typserif</title>
 </svelte:head>
 
-<div class="min-h-screen flex items-center justify-center px-4 py-16 bg-[var(--color-surface-muted)]">
+<div class="min-h-full flex items-center justify-center px-4 py-16 bg-[var(--color-surface-muted)]">
     <div class="w-full max-w-md">
         <div class="text-center mb-8">
             <img src={typserifMarkUrl($darkModeStore)} alt="Typserif" class="mx-auto mb-4 h-24 w-24" />

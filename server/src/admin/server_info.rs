@@ -83,6 +83,7 @@ const KNOWN_VARIABLES: &[KnownVariable] = &[
     variable("S3_PREFIX", "File storage", "Folder inside the bucket.", Some("typserif")),
     variable("S3_VIRTUAL_HOSTED_STYLE", "File storage", "Use bucket.host style URLs instead of host/bucket.", Some("off")),
     variable("OBJECT_CACHE_MB", "File storage", "Memory used to cache files read from object storage.", Some("256")),
+    variable("BACKUP_DIR", "Backups", "Folder on this server for backups that stay here. Mount it from outside the container to keep copies safe.", Some("/data/backups, or backups")),
 ];
 
 #[derive(Serialize)]

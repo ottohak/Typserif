@@ -596,7 +596,7 @@
 	<title>{projectName} - {$brandingStore.site_name}</title>
 </svelte:head>
 
-<div class="flex flex-col h-screen relative" class:focus-mode={$focusModeStore}>
+<div class="flex flex-col h-full relative" class:focus-mode={$focusModeStore}>
 	<div data-focus-hidden class="contents">
 	<ProjectToolbar
 		{projectName}

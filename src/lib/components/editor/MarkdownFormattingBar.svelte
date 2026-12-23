@@ -52,18 +52,18 @@
 			{/each}
 		</select>
 
-		<div class="flex items-center gap-1">
+		<div class="flex flex-wrap items-center gap-1">
 			<ToolbarButton icon="mdi:format-bold" title="Bold" onclick={() => format('**', '**', 'bold')} />
 			<ToolbarButton icon="mdi:format-italic" title="Italic" onclick={() => format('*', '*', 'italic')} />
 			<ToolbarButton icon="mdi:format-strikethrough" title="Strikethrough" onclick={() => format('~~', '~~', 'struck')} />
 			<ToolbarButton icon="mdi:code-tags" title="Inline code" onclick={() => format('`', '`', 'code')} />
 			<ToolbarButton icon="mdi:link-variant" title="Link" onclick={() => format('[', '](https://)', 'link text')} />
-			<div class="w-px h-4 mx-1 bg-[var(--color-line)]"></div>
+			<div class="hidden w-px h-4 mx-1 bg-[var(--color-line)] md:block"></div>
 			<ToolbarButton icon="mdi:format-list-bulleted" title="Bullet list" onclick={() => run((view) => toggleLinePrefix(view, '- '))} />
 			<ToolbarButton icon="mdi:format-list-numbered" title="Numbered list" onclick={() => run(numberLines)} />
 			<ToolbarButton icon="mdi:format-list-checks" title="Task list" onclick={() => run((view) => toggleLinePrefix(view, '- [ ] '))} />
 			<ToolbarButton icon="mdi:format-quote-close" title="Quote" onclick={() => run((view) => toggleLinePrefix(view, '> '))} />
-			<div class="w-px h-4 mx-1 bg-[var(--color-line)]"></div>
+			<div class="hidden w-px h-4 mx-1 bg-[var(--color-line)] md:block"></div>
 			<ToolbarButton icon="mdi:code-braces-box" title="Code block" onclick={() => run(insertCodeBlock)} />
 			<ToolbarButton icon="mdi:table" title="Table" onclick={() => run(insertMarkdownTable)} />
 			<ToolbarButton icon="mdi:image-outline" title="Image" onclick={() => format('![', '](image.png)', 'description')} />
@@ -71,7 +71,7 @@
 		</div>
 	{/if}
 
-	<div class="flex items-center gap-1">
+	<div class="flex flex-wrap items-center gap-1">
 		{#if canComment}
 			<ToolbarButton icon="mdi:comment-plus-outline" title={withShortcut('Comment on selection', 'addComment')} onclick={startCommentOnSelection} />
 		{/if}

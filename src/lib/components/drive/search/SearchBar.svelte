@@ -11,11 +11,13 @@
         withoutToken,
         type DriveSearch
     } from '#lib/ts/drive/search';
+    import { MediaQuery } from 'svelte/reactivity';
     import { searchSuggestions, type SearchSuggestion } from '#lib/ts/drive/search-suggestions';
     import { recentSearchSuggestions, rememberSearch } from '#lib/ts/drive/search-history';
 
     let { search = $bindable() }: { search: DriveSearch } = $props();
 
+    const narrowScreen = new MediaQuery('max-width: 639px');
     let input = $state<HTMLInputElement | null>(null);
     let focused = $state(false);
     let highlightedIndex = $state(0);
@@ -80,7 +82,7 @@
     }
 </script>
 
-<div class="relative flex-1 max-w-xl">
+<div class="relative min-w-0 flex-1 max-w-xl">
     <div
         class="flex items-center gap-1.5 w-full bg-[var(--color-surface-muted)] border rounded-lg pl-3 pr-1.5 py-1.5 transition-colors cursor-text {focused ? 'border-[var(--color-accent)] bg-[var(--color-surface)]' : 'border-[var(--color-line)]'}"
         role="presentation"
@@ -97,7 +99,7 @@
                 onkeydown={handleKeydown}
                 onfocus={() => (focused = true)}
                 onblur={() => { focused = false; rememberSearch(search); }}
-                placeholder={search.tokens.length === 0 ? 'Search, or click to see every filter' : ''}
+                placeholder={search.tokens.length === 0 ? (narrowScreen.current ? 'Search…' : 'Search, or click to see every filter') : ''}
                 aria-label="Search drive"
                 aria-autocomplete="list"
                 aria-expanded={showSuggestions}

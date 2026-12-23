@@ -282,7 +282,7 @@
 
 <div
 	bind:this={container}
-	class="fixed inset-0 z-[100] select-none overflow-hidden bg-neutral-950 text-white {isSpeaker ? 'flex flex-col' : ''}"
+	class="fullscreen-inset fixed inset-0 z-[100] select-none overflow-hidden bg-neutral-950 text-white {isSpeaker ? 'flex flex-col' : ''}"
 	role="dialog"
 	aria-modal="true"
 	aria-label={isSpeaker ? 'Speaker view' : 'Presentation'}

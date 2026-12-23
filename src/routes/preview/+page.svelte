@@ -75,7 +75,7 @@
 	<title>{title ? `${title} - ` : ''}Preview - {$brandingStore.site_name}</title>
 </svelte:head>
 
-<div class="fixed inset-0 flex flex-col bg-[var(--color-surface)]">
+<div class="fullscreen-inset fixed inset-0 flex flex-col bg-[var(--color-surface)]">
 	{#if !session || ended || !connected}
 		<div class="flex h-full items-center justify-center">
 			<p class="text-lg text-[var(--color-ink-muted)]">

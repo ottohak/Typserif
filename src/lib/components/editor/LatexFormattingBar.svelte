@@ -99,21 +99,21 @@
 			{/each}
 		</select>
 
-		<div class="flex items-center gap-1">
+		<div class="flex flex-wrap items-center gap-1">
 			<ToolbarButton icon="mdi:format-bold" title="Bold" onclick={() => format('\\textbf{', '}', 'bold')} />
 			<ToolbarButton icon="mdi:format-italic" title="Italic" onclick={() => format('\\textit{', '}', 'italic')} />
 			<ToolbarButton icon="mdi:format-underline" title="Underline" onclick={() => format('\\underline{', '}', 'underlined')} />
 			<ToolbarButton icon="mdi:code-tags" title="Monospace" onclick={() => format('\\texttt{', '}', 'code')} />
 			<ToolbarButton icon="mdi:format-quote-close" title="Quote" onclick={() => environment('quote', 'Quote')} />
-			<div class="w-px h-4 mx-1 bg-[var(--color-line)]"></div>
+			<div class="hidden w-px h-4 mx-1 bg-[var(--color-line)] md:block"></div>
 			<ToolbarButton icon="mdi:sigma" title="Math (Inline)" onclick={() => format('$', '$', 'x = y')} />
 			<ToolbarButton icon="mdi:math-integral" title="Math (Display)" onclick={() => format('\\[\n  ', '\n\\]', 'x = y')} />
 			<MathQuickAdd language="latex" />
 			<ToolbarButton icon="mdi:pound" title="Numbered equation" onclick={() => environment('equation', 'x = y')} />
-			<div class="w-px h-4 mx-1 bg-[var(--color-line)]"></div>
+			<div class="hidden w-px h-4 mx-1 bg-[var(--color-line)] md:block"></div>
 			<ToolbarButton icon="mdi:format-list-bulleted" title="Bullet List" onclick={() => list('itemize')} />
 			<ToolbarButton icon="mdi:format-list-numbered" title="Numbered List" onclick={() => list('enumerate')} />
-			<div class="w-px h-4 mx-1 bg-[var(--color-line)]"></div>
+			<div class="hidden w-px h-4 mx-1 bg-[var(--color-line)] md:block"></div>
 			<input type="file" bind:this={fileInput} onchange={handleUpload} class="hidden" accept="image/*" />
 			<ToolbarButton icon="mdi:image-plus" title="Upload image as figure" onclick={() => fileInput?.click()} />
 			<button
@@ -136,7 +136,7 @@
 		</button>
 	{/if}
 
-	<div class="flex items-center gap-1">
+	<div class="flex flex-wrap items-center gap-1">
 		{#if canComment}
 			<ToolbarButton icon="mdi:comment-plus-outline" title={withShortcut('Comment on selection', 'addComment')} onclick={startCommentOnSelection} />
 		{/if}

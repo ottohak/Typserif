@@ -1,3 +1,4 @@
+use std::path::{Path, PathBuf};
 use std::time::Duration;
 
 use futures_util::StreamExt;
@@ -86,6 +87,84 @@ pub async fn upload_s3(location: &S3Location, credentials: &Credentials, file_na
     Ok(())
 }
 
+/// Root folder for backups that stay on this server. `BACKUP_DIR` moves it, for
+/// example to a volume mounted from outside the container.
+pub fn local_root() -> PathBuf {
+    if let Ok(dir) = std::env::var("BACKUP_DIR") {
+        let dir = dir.trim();
+        if !dir.is_empty() {
+            return PathBuf::from(dir);
+        }
+    }
+    if Path::new("/data").is_dir() {
+        return PathBuf::from("/data/backups");
+    }
+    PathBuf::from("backups")
+}
+
+/// Turns the saved folder name (`""`, `team`, `team/2026`) into a folder inside the
+/// backup root. Only plain relative names are accepted, so a backup can never write
+/// outside that root.
+fn folder_inside(root: &Path, location: &str) -> Result<PathBuf, String> {
+    let trimmed = location.trim();
+    if trimmed.is_empty() {
+        return Ok(root.to_path_buf());
+    }
+    if trimmed.starts_with('/') || trimmed.starts_with('\\') {
+        return Err("Enter a folder name inside the backup folder, without a leading slash".to_string());
+    }
+    let mut folder = root.to_path_buf();
+    for (index, part) in trimmed.split('/').enumerate() {
+        if index >= 3 {
+            return Err("Use at most three folder names".to_string());
+        }
+        if part.is_empty() || part == "." || part == ".." {
+            return Err("Folder names cannot contain .. or empty parts".to_string());
+        }
+        if part.chars().count() > 64 || !part.chars().all(|character| character.is_alphanumeric() || matches!(character, '-' | '_' | '.' | ' ')) {
+            return Err("Folder names use letters, numbers, dots, dashes, underscores and spaces".to_string());
+        }
+        folder.push(part);
+    }
+    Ok(folder)
+}
+
+pub fn local_folder(location: &str) -> Result<PathBuf, String> {
+    folder_inside(&local_root(), location)
+}
+
+/// Writes the archive into a folder on this server and keeps the newest `keep` files.
+pub async fn upload_local(location: &str, file_name: &str, data: Vec<u8>, keep: usize) -> Result<(), String> {
+    let folder = local_folder(location)?;
+    let file_name = file_name.to_string();
+    tokio::task::spawn_blocking(move || -> Result<(), String> {
+        std::fs::create_dir_all(&folder).map_err(|error| format!("Could not create {}: {error}", folder.display()))?;
+        let target = folder.join(&file_name);
+        // Write next to the target first, so an interrupted backup leaves no half ZIP behind.
+        let partial = folder.join(format!(".{file_name}.part"));
+        std::fs::write(&partial, &data).map_err(|error| format!("Could not write {}: {error}", partial.display()))?;
+        std::fs::rename(&partial, &target).map_err(|error| {
+            let _ = std::fs::remove_file(&partial);
+            format!("Could not write {}: {error}", target.display())
+        })?;
+        let mut names: Vec<String> = std::fs::read_dir(&folder)
+            .map_err(|error| format!("Could not read {}: {error}", folder.display()))?
+            .filter_map(|entry| entry.ok())
+            .filter(|entry| entry.file_type().map(|kind| kind.is_file()).unwrap_or(false))
+            .filter_map(|entry| entry.file_name().into_string().ok())
+            .filter(|name| name.starts_with(FILE_PREFIX) && name.ends_with(".zip"))
+            .collect();
+        names.sort();
+        let surplus = names.len().saturating_sub(keep);
+        for name in names.into_iter().take(surplus) {
+            let _ = std::fs::remove_file(folder.join(name));
+        }
+        Ok(())
+    })
+    .await
+    .map_err(|error| error.to_string())?
+}
+
 fn webdav_agent() -> ureq::Agent {
     ureq::AgentBuilder::new()
         .timeout(WEBDAV_TIMEOUT)
@@ -157,6 +236,21 @@ mod tests {
         assert_eq!(host_and_port("http://[::1]/x").unwrap(), "[::1]:80");
         assert!(host_and_port("cloud.example.com").is_err());
         assert!(host_and_port("ftp://cloud.example.com").is_err());
+    }
+
+    #[test]
+    fn local_backups_stay_inside_the_backup_folder() {
+        let root = Path::new("/backups");
+        assert_eq!(folder_inside(root, "").unwrap(), PathBuf::from("/backups"));
+        assert_eq!(folder_inside(root, " team ").unwrap(), PathBuf::from("/backups/team"));
+        assert_eq!(folder_inside(root, "team/2026 ü").unwrap(), PathBuf::from("/backups/team/2026 ü"));
+        assert!(folder_inside(root, "/etc").is_err());
+        assert!(folder_inside(root, "../etc").is_err());
+        assert!(folder_inside(root, "team/../etc").is_err());
+        assert!(folder_inside(root, "team//notes").is_err());
+        assert!(folder_inside(root, "a/b/c/d").is_err());
+        assert!(folder_inside(root, "team:1").is_err());
+        assert!(folder_inside(root, "C:\\temp").is_err());
     }
 
     #[test]

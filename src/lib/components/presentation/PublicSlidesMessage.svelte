@@ -5,7 +5,7 @@
 	let { icon, title, children }: { icon: string; title: string; children?: Snippet } = $props();
 </script>
 
-<div class="flex min-h-screen items-center justify-center bg-neutral-950 px-4 text-white">
+<div class="flex min-h-full items-center justify-center bg-neutral-950 px-4 text-white">
 	<div class="w-full max-w-sm text-center">
 		<Icon {icon} class="mx-auto mb-4 text-4xl text-neutral-500" />
 		<h1 class="text-lg font-semibold">{title}</h1>

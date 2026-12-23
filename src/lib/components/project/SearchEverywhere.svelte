@@ -262,7 +262,7 @@
 
 <dialog
 	use:openModal
-	class="fixed inset-0 m-0 h-dvh max-h-none w-screen max-w-none border-0 bg-transparent p-0"
+	class="fullscreen-inset fixed inset-0 m-0 h-dvh max-h-none w-screen max-w-none border-0 bg-transparent p-0"
 	aria-label="Search everywhere"
 	oncancel={(event) => { event.preventDefault(); closePalette(); }}
 	onmousedown={(event) => { if (event.target === event.currentTarget) closePalette(); }}

@@ -1,4 +1,4 @@
-export type BackupKind = 's3' | 'webdav';
+export type BackupKind = 's3' | 'webdav' | 'folder';
 export type BackupSchedule = 'daily' | 'weekly';
 
 export interface BackupTarget {
@@ -44,6 +44,7 @@ async function request<T>(url: string, method = 'GET', body?: unknown): Promise<
 }
 
 export const fetchBackupTargets = () => request<BackupTarget[]>('/api/backups');
+export const fetchBackupFolder = () => request<{ folder: string }>('/api/backups/folder');
 export const createBackupTarget = (draft: BackupDraft) => request<void>('/api/backups', 'POST', draft);
 export const updateBackupTarget = (id: string, draft: BackupDraft) => request<void>(`/api/backups/${encodeURIComponent(id)}`, 'PUT', draft);
 export const deleteBackupTarget = (id: string) => request<void>(`/api/backups/${encodeURIComponent(id)}`, 'DELETE');
@@ -57,8 +58,13 @@ export function parseS3Location(location: string): S3Location {
     }
 }
 
-export function describeLocation(target: BackupTarget) {
+export function describeLocation(target: BackupTarget, folderRoot = '') {
     if (target.kind === 'webdav') return target.location;
+    if (target.kind === 'folder') {
+        const base = folderRoot.replace(/\/+$/, '');
+        if (!target.location) return base || 'Backup folder on this server';
+        return base ? `${base}/${target.location}` : target.location;
+    }
     const location = parseS3Location(target.location);
     return `${location.bucket}${location.prefix ? `/${location.prefix}` : ''} on ${location.endpoint}`;
 }

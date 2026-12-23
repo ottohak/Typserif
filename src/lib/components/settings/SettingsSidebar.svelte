@@ -2,6 +2,7 @@
     import Icon from '@iconify/svelte/dist/OfflineIcon.svelte';
     import { userStore } from '#lib/ts/account/auth';
     import { settingsSidebarCollapsedStore } from '#lib/ts/store';
+    import { MediaQuery } from 'svelte/reactivity';
     import UserAvatar from '#lib/components/UserAvatar.svelte';
 
     type NavItem = { id: string; label: string; icon: string };
@@ -15,7 +16,9 @@
         onLogout: () => void;
     } = $props();
 
-    let collapsed = $derived($settingsSidebarCollapsedStore);
+    // Phones start with the icon rail; the 256px sidebar is a desktop layout.
+    const narrowScreen = new MediaQuery('max-width: 767px');
+    let collapsed = $derived($settingsSidebarCollapsedStore || narrowScreen.current);
     let openGroups = $state<Set<string>>(new Set());
     let flatItems = $derived(navItems.flatMap((entry) => ('children' in entry ? entry.children : [entry])));
 
@@ -114,15 +117,17 @@
             <Icon icon="mdi:logout" class="text-lg flex-shrink-0" />
             {#if !collapsed}Sign Out{/if}
         </button>
-        <button
-            onclick={toggleCollapsed}
-            title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-            aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-            aria-expanded={!collapsed}
-            class="w-full flex items-center gap-3 py-2 rounded-md text-sm text-[var(--color-ink-muted)] hover:bg-[var(--color-surface-muted)] hover:text-[var(--color-ink)] transition-colors {collapsed ? 'justify-center px-0' : 'px-3'}"
-        >
-            <Icon icon={collapsed ? 'mdi:chevron-double-right' : 'mdi:chevron-double-left'} class="text-lg flex-shrink-0" />
-            {#if !collapsed}Collapse{/if}
-        </button>
+        {#if !narrowScreen.current}
+            <button
+                onclick={toggleCollapsed}
+                title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+                aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+                aria-expanded={!collapsed}
+                class="w-full flex items-center gap-3 py-2 rounded-md text-sm text-[var(--color-ink-muted)] hover:bg-[var(--color-surface-muted)] hover:text-[var(--color-ink)] transition-colors {collapsed ? 'justify-center px-0' : 'px-3'}"
+            >
+                <Icon icon={collapsed ? 'mdi:chevron-double-right' : 'mdi:chevron-double-left'} class="text-lg flex-shrink-0" />
+                {#if !collapsed}Collapse{/if}
+            </button>
+        {/if}
     </div>
 </aside>

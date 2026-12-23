@@ -47,7 +47,7 @@
     </button>
 {/snippet}
 
-<div class="fixed inset-0 z-[200] flex flex-col bg-black/90" role="dialog" aria-modal="true" aria-label={`Preview of ${currentFile.name}`}>
+<div class="fullscreen-inset fixed inset-0 z-[200] flex flex-col bg-black/90" role="dialog" aria-modal="true" aria-label={`Preview of ${currentFile.name}`}>
     <header class="flex items-center gap-3 px-4 py-3 text-white">
         {@render toolbarButton('mdi:close', 'Close preview', onClose)}
         <Icon icon={previewKind === 'pdf' ? 'mdi:file-pdf-box' : previewKind === 'image' ? 'mdi:image-outline' : 'mdi:file-outline'} class="text-2xl flex-shrink-0 {previewKind === 'pdf' ? 'text-red-400' : 'text-green-400'}" />

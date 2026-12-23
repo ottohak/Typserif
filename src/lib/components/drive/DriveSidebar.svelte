@@ -1,5 +1,6 @@
 <script lang="ts">
     import { onMount } from 'svelte';
+    import { MediaQuery } from 'svelte/reactivity';
     import Icon from '@iconify/svelte/dist/OfflineIcon.svelte';
     import { goto } from '$app/navigation';
     import { driveSidebarCollapsedStore } from '#lib/ts/store';
@@ -34,7 +35,10 @@
     let updateAvailable = $derived(
         serverVersion !== null && latestRelease !== null && isNewerVersion(latestRelease.version, serverVersion)
     );
-    let collapsed = $derived($driveSidebarCollapsedStore);
+    // On phones the expanded sidebar would eat more than half of the screen, so the
+    // icon rail is the default there regardless of the saved desktop preference.
+    const narrowScreen = new MediaQuery('max-width: 767px');
+    let collapsed = $derived($driveSidebarCollapsedStore || narrowScreen.current);
 
     function openPersonal() {
         activeTeamStore.set(null);
@@ -151,15 +155,17 @@
             </p>
         {/if}
 
-        <button
-            onclick={toggleCollapsed}
-            title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-            aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-            aria-expanded={!collapsed}
-            class="w-full flex items-center gap-2 py-1.5 rounded-md text-xs text-[var(--color-ink-muted)] hover:bg-[var(--color-surface-muted)] hover:text-[var(--color-ink)] transition-colors {collapsed ? 'justify-center' : 'px-1'}"
-        >
-            <Icon icon={collapsed ? 'mdi:chevron-double-right' : 'mdi:chevron-double-left'} class="text-base" />
-            {#if !collapsed}Collapse{/if}
-        </button>
+        {#if !narrowScreen.current}
+            <button
+                onclick={toggleCollapsed}
+                title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+                aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+                aria-expanded={!collapsed}
+                class="w-full flex items-center gap-2 py-1.5 rounded-md text-xs text-[var(--color-ink-muted)] hover:bg-[var(--color-surface-muted)] hover:text-[var(--color-ink)] transition-colors {collapsed ? 'justify-center' : 'px-1'}"
+            >
+                <Icon icon={collapsed ? 'mdi:chevron-double-right' : 'mdi:chevron-double-left'} class="text-base" />
+                {#if !collapsed}Collapse{/if}
+            </button>
+        {/if}
     </div>
 </aside>

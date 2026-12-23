@@ -110,7 +110,7 @@
 
 <svelte:window onclick={() => (addMenuOpen = false)} />
 
-<div class="flex h-screen flex-col">
+<div class="flex h-full flex-col">
 	<Navbar />
 	<div class="flex min-h-0 flex-1">
 		<DriveSidebar activeView="references" />

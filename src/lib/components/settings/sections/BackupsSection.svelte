@@ -13,6 +13,7 @@
         createBackupTarget,
         deleteBackupTarget,
         describeLocation,
+        fetchBackupFolder,
         fetchBackupTargets,
         runBackupNow,
         updateBackupTarget,
@@ -21,6 +22,7 @@
     } from '#lib/ts/integrations/backups';
 
     let targets = $state<BackupTarget[]>([]);
+    let folderRoot = $state('');
     let editing = $state<BackupTarget | null>(null);
     let creating = $state(false);
     let message = $state('');
@@ -36,6 +38,9 @@
 
     onMount(() => {
         reload();
+        fetchBackupFolder()
+            .then((info) => (folderRoot = info.folder))
+            .catch(() => {});
         refreshTeams().catch(() => {});
     });
 
@@ -79,15 +84,15 @@
 {#if message}<p class="mb-3 text-sm text-[var(--color-ink-muted)]">{message}</p>{/if}
 
 {#if targets.length === 0}
-    <p class="rounded-md border border-dashed border-[var(--color-line)] p-6 text-center text-sm text-[var(--color-ink-muted)]">No automatic backups yet. Add a Nextcloud folder or an S3 bucket.</p>
+    <p class="rounded-md border border-dashed border-[var(--color-line)] p-6 text-center text-sm text-[var(--color-ink-muted)]">No automatic backups yet. Add a Nextcloud folder, an S3 bucket or a folder on this server.</p>
 {:else}
     <ul class="divide-y divide-[var(--color-line)] rounded-md border border-[var(--color-line)] bg-[var(--color-surface)]">
         {#each targets as target (target.id)}
             <li class="flex items-center gap-3 px-4 py-3">
-                <Icon icon={target.kind === 's3' ? 'mdi:bucket-outline' : 'mdi:folder-network-outline'} class="text-xl text-[var(--color-ink-muted)]" />
+                <Icon icon={target.kind === 's3' ? 'mdi:bucket-outline' : target.kind === 'folder' ? 'mdi:folder-outline' : 'mdi:folder-network-outline'} class="text-xl text-[var(--color-ink-muted)]" />
                 <div class="min-w-0 flex-1">
                     <p class="truncate text-sm font-medium text-[var(--color-ink)]">{target.name} <span class="font-normal text-[var(--color-ink-muted)]">· {target.owner_name ?? 'Your drive'} · {target.schedule === 'daily' ? 'every day' : 'every week'}, keeps {target.keep_count}</span></p>
-                    <p class="truncate text-xs text-[var(--color-ink-muted)]">{describeLocation(target)}</p>
+                    <p class="truncate text-xs text-[var(--color-ink-muted)]">{describeLocation(target, folderRoot)}</p>
                     <p class="truncate text-xs {target.last_status?.startsWith('Failed') ? 'text-[var(--color-danger)]' : 'text-[var(--color-ink-muted)]'}">
                         {target.last_run_at ? `${formatTimestamp(target.last_run_at)}: ${target.last_status}` : 'Not run yet'}
                     </p>
@@ -104,6 +109,7 @@
     <BackupForm
         draft={editing ? { account_id: editing.account_id, name: editing.name, kind: editing.kind, location: editing.location, username: editing.username ?? '', secret: '', schedule: editing.schedule, keep_count: editing.keep_count } : blankDraft()}
         {owners}
+        {folderRoot}
         editing={editing !== null}
         onSave={save}
         onClose={() => { creating = false; editing = null; }}

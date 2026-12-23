@@ -27,7 +27,7 @@
 {#if presenting}
 	<PresentationMode {mode} initialSlides={slides} onClose={() => (presenting = false)} />
 {:else}
-	<div class="flex min-h-screen items-center justify-center bg-neutral-950 px-4 py-16 text-white">
+	<div class="flex min-h-full items-center justify-center bg-neutral-950 px-4 py-16 text-white">
 		<div class="w-full max-w-lg text-center">
 			{#if slides[0]}
 				<div class="mx-auto mb-8 w-full max-w-md overflow-hidden rounded-lg bg-white shadow-2xl [&>svg]:block [&>svg]:h-auto [&>svg]:w-full">

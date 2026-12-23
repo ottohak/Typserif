@@ -4,9 +4,10 @@
     import { inputClass, primaryButtonClass, secondaryButtonClass } from '#lib/ts/ui/settings';
     import { parseS3Location, type BackupDraft } from '#lib/ts/integrations/backups';
 
-    let { draft: initialDraft, owners, editing, onSave, onClose }: {
+    let { draft: initialDraft, owners, folderRoot = '', editing, onSave, onClose }: {
         draft: BackupDraft;
         owners: { id: string; label: string }[];
+        folderRoot?: string;
         editing: boolean;
         onSave: (draft: BackupDraft) => Promise<void>;
         onClose: () => void;
@@ -15,9 +16,16 @@
     let draft = $state(untrack(() => ({ ...initialDraft })));
     let s3 = $state(untrack(() => parseS3Location(initialDraft.kind === 's3' ? initialDraft.location : '')));
     let webdavUrl = $state(untrack(() => (initialDraft.kind === 'webdav' ? initialDraft.location : '')));
-    let location = $derived(draft.kind === 's3' ? JSON.stringify(s3) : webdavUrl.trim());
+    let folderName = $state(untrack(() => (initialDraft.kind === 'folder' ? initialDraft.location : '')));
+    let location = $derived(
+        draft.kind === 's3' ? JSON.stringify(s3) : draft.kind === 'folder' ? folderName.trim().replace(/^\/+|\/+$/g, '') : webdavUrl.trim()
+    );
     let keepsSecret = $derived(
-        editing && draft.kind === initialDraft.kind && location === initialDraft.location && draft.username.trim() === initialDraft.username
+        draft.kind !== 'folder' &&
+            editing &&
+            draft.kind === initialDraft.kind &&
+            location === initialDraft.location &&
+            draft.username.trim() === initialDraft.username
     );
     let secretHint = $derived(keepsSecret ? 'Leave empty to keep the current one' : editing ? 'Enter it again for the new place' : '');
     let saving = $state(false);
@@ -30,7 +38,7 @@
         saving = true;
         errorMessage = '';
         try {
-            await onSave({ ...draft, location });
+            await onSave({ ...draft, location, username: draft.kind === 'folder' ? '' : draft.username, secret: draft.kind === 'folder' ? '' : draft.secret });
         } catch (error) {
             errorMessage = (error as Error).message;
         }
@@ -54,12 +62,21 @@
             <select bind:value={draft.kind} class={inputClass}>
                 <option value="webdav">WebDAV (Nextcloud, ownCloud, a NAS)</option>
                 <option value="s3">S3-compatible (AWS, Backblaze B2, Cloudflare R2, MinIO)</option>
+                <option value="folder">Folder on this server</option>
             </select>
         </label>
         {#if draft.kind === 'webdav'}
             <label class={fieldClass}>Folder address<input bind:value={webdavUrl} required type="url" placeholder="https://cloud.example.com/remote.php/dav/files/me/Backups/" class="{inputClass} !max-w-none" /></label>
             <label class={fieldClass}>Username<input bind:value={draft.username} required autocomplete="off" class={inputClass} /></label>
             <label class={fieldClass}>Password or app password<input bind:value={draft.secret} type="password" required={!keepsSecret} autocomplete="new-password" placeholder={secretHint} class={inputClass} /></label>
+        {:else if draft.kind === 'folder'}
+            <label class={fieldClass}>
+                Folder name
+                <input bind:value={folderName} maxlength="200" autocomplete="off" placeholder="my-drive" class={inputClass} />
+            </label>
+            <p class="text-xs text-[var(--color-ink-muted)]">
+                The ZIP files go into <code class="break-all">{folderRoot || 'the backup folder'}{folderName.trim() ? `/${folderName.trim().replace(/^\/+|\/+$/g, '')}` : ''}</code> on the server. Leave the name empty to use the backup folder itself, or set <code>BACKUP_DIR</code> to store them somewhere else. Letters, numbers, dashes, underscores, spaces and slashes are allowed.
+            </p>
         {:else}
             <label class={fieldClass}>Endpoint<input bind:value={s3.endpoint} required type="url" placeholder="https://s3.us-west-002.backblazeb2.com" class="{inputClass} !max-w-none" /></label>
             <div class="flex gap-2">

@@ -58,7 +58,7 @@
     <meta name="description" content={`Manage your ${$brandingStore.site_name} settings.`} />
 </svelte:head>
 
-<div class="h-screen flex flex-col">
+<div class="h-full flex flex-col">
     <nav class="bg-[var(--color-surface)] border-b border-[var(--color-line)] px-6 py-3 flex justify-between items-center z-10 flex-shrink-0">
         <h1 class="text-lg font-semibold text-[var(--color-ink)] flex items-center gap-2">
             <Icon icon="mdi:cog-outline" class="text-[var(--color-accent)] text-2xl" />

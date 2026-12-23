@@ -87,7 +87,7 @@
 
 <div
 	bind:this={container}
-	class="fixed inset-0 z-[100] select-none overflow-hidden bg-black text-white {controlsVisible ? '' : 'cursor-none'}"
+	class="fullscreen-inset fixed inset-0 z-[100] select-none overflow-hidden bg-black text-white {controlsVisible ? '' : 'cursor-none'}"
 	role="presentation"
 	onpointermove={showControls}
 	onpointerdown={showControls}

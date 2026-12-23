@@ -15,7 +15,7 @@
     } = $props();
 </script>
 
-<div class="min-h-screen flex flex-col bg-[var(--color-surface-muted)]">
+<div class="min-h-full flex flex-col bg-[var(--color-surface-muted)]">
     <div class="flex-grow flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
         <div class="{wide ? 'max-w-xl' : 'max-w-md'} w-full space-y-8 rounded-xl border border-[var(--color-line)] bg-[var(--color-surface)] {wide ? 'p-6 sm:p-8' : 'p-10'} shadow-2xl">
             <div class="text-center">

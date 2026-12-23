@@ -140,7 +140,7 @@
     <title>Version history - {projectName} - {$brandingStore.site_name}</title>
 </svelte:head>
 
-<div class="flex h-screen flex-col bg-[var(--color-surface-muted)]">
+<div class="flex h-full flex-col bg-[var(--color-surface-muted)]">
     <header class="flex items-center gap-3 border-b border-[var(--color-line)] bg-[var(--color-surface)] px-4 py-3">
         <button onclick={() => goto(`/project/${projectId}`)} class="rounded-md p-1.5 text-[var(--color-ink-muted)] hover:bg-[var(--color-surface-sunken)] hover:text-[var(--color-ink)]" title="Back to the project" aria-label="Back to the project">
             <Icon icon="mdi:arrow-left" class="text-xl" />

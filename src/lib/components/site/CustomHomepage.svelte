@@ -13,4 +13,4 @@
 	});
 </script>
 
-<div bind:this={host} class="custom-homepage min-h-screen"></div>
+<div bind:this={host} class="custom-homepage min-h-full"></div>

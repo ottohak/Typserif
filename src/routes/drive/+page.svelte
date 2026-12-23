@@ -616,7 +616,7 @@
 
 <svelte:window onclick={handleWindowClick} onkeydown={handleSelectionKeys} />
 
-<div class="h-screen flex flex-col">
+<div class="h-full flex flex-col">
     <Navbar bind:search showSearch />
 
     <div class="flex flex-1 min-h-0">

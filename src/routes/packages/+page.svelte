@@ -72,7 +72,7 @@
 	<title>Packages - {$brandingStore.site_name}</title>
 </svelte:head>
 
-<div class="h-screen flex flex-col">
+<div class="h-full flex flex-col">
 	<Navbar />
 
 	<div class="flex flex-1 min-h-0">

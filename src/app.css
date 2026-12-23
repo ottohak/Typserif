@@ -122,15 +122,38 @@
   --theme-cursor: var(--color-accent);
 }
 
-html, body {
+html {
   margin: 0;
   padding: 0;
-  min-height: 100vh;
+  height: 100%;
+  overscroll-behavior: none;
 }
 
 body {
+  margin: 0;
+  /* dvh instead of vh: 100vh is taller than the visible area while the mobile
+     browser toolbars (or the on-screen keyboard) are shown. */
+  height: 100dvh;
+  box-sizing: border-box;
+  /* Installed (standalone) app: keep the shell out of the notch and away from the
+     home indicator. viewport-fit=cover turns these values on; in normal tabs and on
+     desktop they are 0px, so nothing changes there. */
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-right: env(safe-area-inset-right, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  padding-left: env(safe-area-inset-left, 0px);
   background-color: var(--color-surface-muted);
   color: var(--color-ink);
+}
+
+/* Full-bleed overlays (preview, presentation, file preview, search palette) sit
+   outside the padded shell, so they pad themselves out of the notch and the home
+   indicator on iOS standalone. */
+.fullscreen-inset {
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-right: env(safe-area-inset-right, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  padding-left: env(safe-area-inset-left, 0px);
 }
 
 html.dark {

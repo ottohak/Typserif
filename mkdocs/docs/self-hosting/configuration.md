@@ -114,6 +114,12 @@ See [Bigger installs](scaling.md).
 | `OBJECT_CACHE_MB` | `256` | Memory used to cache files from the bucket, and images and other binary project files between compiles. |
 | `UPLOAD_MAX_MB` | `25` | The largest file people can upload, in MB. Storage quotas still apply. |
 
+## Backups
+
+| Setting | Default | What it does |
+|---|---|---|
+| `BACKUP_DIR` | `/data/backups` in Docker, `backups` in the working folder otherwise | Where [backups that stay on this server](../guide/settings.md#backups) are written. People pick a folder name inside it, so it is also the limit: a backup never writes outside it. Point it at a volume mounted from outside the container to keep copies of the files off the container's own disk. |
+
 ## Security
 
 | Setting | Default | What it does |
