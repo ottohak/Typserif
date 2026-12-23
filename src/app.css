@@ -135,15 +135,42 @@ body {
      browser toolbars (or the on-screen keyboard) are shown. */
   height: 100dvh;
   box-sizing: border-box;
-  /* Installed (standalone) app: keep the shell out of the notch and away from the
-     home indicator. viewport-fit=cover turns these values on; in normal tabs and on
-     desktop they are 0px, so nothing changes there. */
+  /* Notch and rounded corners: keep the shell out of them. viewport-fit=cover turns
+     these values on; in normal tabs and on desktop they are 0px.
+     The bottom edge is deliberately left alone so the shell paints down to the very
+     last pixel: padding the body bottom shows a blank strip, because iOS Safari
+     keeps env(safe-area-inset-bottom) at the toolbar height after the toolbar has
+     hidden itself, and in standalone mode it leaves a gap under the sidebar.
+     Bottom-anchored widgets keep clear of the home indicator themselves, see
+     .safe-bottom below. */
   padding-top: env(safe-area-inset-top, 0px);
   padding-right: env(safe-area-inset-right, 0px);
-  padding-bottom: env(safe-area-inset-bottom, 0px);
   padding-left: env(safe-area-inset-left, 0px);
   background-color: var(--color-surface-muted);
   color: var(--color-ink);
+}
+
+/* Lift bottom-anchored widgets off the iOS home indicator. The inset is capped at
+   the 34pt home indicator: iOS Safari reports its bottom toolbar as part of the
+   inset (about 96pt) and keeps that value around after the toolbar hid itself,
+   which would leave a tall empty trough at the bottom. */
+:root {
+  --safe-bottom: min(env(safe-area-inset-bottom, 0px), 2.125rem);
+}
+
+/* Floating toasts keep their 1rem gap plus the home indicator strip. */
+.safe-bottom {
+  bottom: calc(1rem + var(--safe-bottom));
+}
+
+/* Bottom bars (doc status bar) paint their own background into the strip. */
+.safe-bottom-pad {
+  padding-bottom: var(--safe-bottom);
+}
+
+/* Footers that already pad by py-6 (1.5rem) gain the same room on top of it. */
+.safe-bottom-pad-lg {
+  padding-bottom: calc(1.5rem + var(--safe-bottom));
 }
 
 /* Full-bleed overlays (preview, presentation, file preview, search palette) sit

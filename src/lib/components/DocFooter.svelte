@@ -33,7 +33,7 @@
 
 <svelte:window onclick={() => { showShortcuts = false; }} onkeydown={closeOnEscape} />
 
-<div class="h-8 border-t border-[var(--theme-border)] bg-[var(--theme-bg)] flex items-center justify-between px-4 text-xs text-[var(--theme-text)] select-none z-[60] relative">
+<div class="safe-bottom-pad min-h-8 border-t border-[var(--theme-border)] bg-[var(--theme-bg)] flex items-center justify-between px-4 text-xs text-[var(--theme-text)] select-none z-[60] relative">
     <div class="flex items-center gap-4">
         <div class="flex items-center gap-1.5 font-medium {
             synced ? 'text-[var(--color-success)]' : 'text-amber-600 dark:text-amber-400'
