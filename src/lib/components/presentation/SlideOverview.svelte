@@ -10,7 +10,10 @@
 	let { slides, currentSlide, onselect }: Props = $props();
 </script>
 
-<div class="absolute inset-0 z-10 overflow-y-auto bg-neutral-950/95 px-6 pb-12 pt-24 backdrop-blur-sm">
+<div
+	class="absolute inset-0 z-10 overflow-y-auto bg-neutral-950/95 px-6 pb-12 pt-24 backdrop-blur-sm"
+	style="padding-top: calc(env(safe-area-inset-top, 0px) + 6rem); padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 3rem); padding-left: calc(env(safe-area-inset-left, 0px) + 1.5rem); padding-right: calc(env(safe-area-inset-right, 0px) + 1.5rem);"
+>
 	<div class="mx-auto grid max-w-7xl grid-cols-2 gap-5 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
 		{#each slides as slide, index (index)}
 			{@const isCurrent = index === currentSlide}

@@ -59,6 +59,9 @@
 	class="z-20 flex justify-center px-4 transition-all duration-300
 		{floating ? 'absolute inset-x-0 bottom-5' : 'relative py-3'}
 		{visible ? 'translate-y-0 opacity-100' : 'pointer-events-none translate-y-4 opacity-0'}"
+	style={floating
+		? 'bottom: calc(env(safe-area-inset-bottom, 0px) + 1.25rem); padding-left: calc(env(safe-area-inset-left, 0px) + 1rem); padding-right: calc(env(safe-area-inset-right, 0px) + 1rem);'
+		: undefined}
 >
 	<div class="flex max-w-full items-center gap-1 overflow-x-auto rounded-xl border border-white/10 bg-neutral-900/85 p-1.5 shadow-2xl backdrop-blur-md">
 		<button class={iconButton} onclick={onprevious} disabled={currentSlide === 0} title="Previous slide" aria-label="Previous slide">

@@ -45,6 +45,9 @@
 	class="z-20 flex items-center justify-between gap-3 px-5 transition-opacity duration-300
 		{floating ? 'absolute inset-x-0 top-0 bg-gradient-to-b from-black/70 to-transparent pb-8 pt-4' : 'relative py-3'}
 		{visible ? 'opacity-100' : 'pointer-events-none opacity-0'}"
+	style={floating
+		? 'padding-top: calc(env(safe-area-inset-top, 0px) + 1rem); padding-left: calc(env(safe-area-inset-left, 0px) + 1.25rem); padding-right: calc(env(safe-area-inset-right, 0px) + 1.25rem);'
+		: undefined}
 >
 	<div class="flex items-center gap-1 rounded-lg border border-white/10 bg-neutral-900/85 py-1 pl-3 pr-1 backdrop-blur-md">
 		<Icon icon="mdi:timer-outline" class="text-lg text-white/60" />

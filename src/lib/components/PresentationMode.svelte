@@ -47,6 +47,7 @@
 	let elapsedSeconds = $state(0);
 	let timerPaused = $state(true);
 	let fullscreen = $state(false);
+	let fullscreenEnabled = $state(true);
 	let fullscreenExitedAt = 0;
 	let hideControlsTimeout: number | undefined;
 
@@ -209,6 +210,7 @@
 
 	onMount(() => {
 		slides = initialSlides ?? collectSlides(get(speakerNotesStore));
+		fullscreenEnabled = typeof container?.requestFullscreen === 'function' && document.fullscreenEnabled !== false;
 
 		const timer = window.setInterval(() => {
 			if (!timerPaused) elapsedSeconds += 1;
@@ -248,7 +250,7 @@
 		{overviewOpen}
 		{black}
 		{frozen}
-		onfullscreen={isSpeaker || fullscreen ? undefined : enterFullscreen}
+		onfullscreen={isSpeaker || fullscreen || !fullscreenEnabled ? undefined : enterFullscreen}
 		onblack={isSpeaker ? toggleBlack : undefined}
 		onfreeze={isSpeaker ? toggleFreeze : undefined}
 		ontoggletimer={() => (timerPaused = !timerPaused)}
