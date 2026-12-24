@@ -9,6 +9,31 @@
 		<!-- viewport-fit=cover lets the app paint under the iOS status bar / home indicator;
 		     the shell (body in app.css) pads itself back out with env(safe-area-inset-*). -->
 		<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+		<script>
+			// iOS sometimes reports the installed app's viewport one status bar short:
+			// at launch, and again after a zoom-in/zoom-out around a focused field.
+			// Pin the shell height to the real screen (set in app.css, installed app
+			// only) so a stale viewport cannot leave a band at the bottom.
+			(function () {
+				var iOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+				var update = function () {
+					if (!iOS) {
+						document.documentElement.style.removeProperty('--app-height');
+						return;
+					}
+					var portrait = window.matchMedia('(orientation: portrait)').matches;
+					var full = portrait ? Math.max(screen.width, screen.height) : Math.min(screen.width, screen.height);
+					document.documentElement.style.setProperty('--app-height', Math.max(window.innerHeight, full) + 'px');
+				};
+				var events = ['resize', 'orientationchange', 'pageshow', 'focus'];
+				for (var i = 0; i < events.length; i++) window.addEventListener(events[i], update);
+				document.addEventListener('visibilitychange', update);
+				if (window.visualViewport) window.visualViewport.addEventListener('resize', update);
+				update();
+				setTimeout(update, 250);
+				setTimeout(update, 1200);
+			})();
+		</script>
 		<meta name="text-scale" content="scale" />
 		<meta name="mobile-web-app-capable" content="yes" />
 		<meta name="apple-mobile-web-app-capable" content="yes" />

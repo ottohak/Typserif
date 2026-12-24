@@ -159,8 +159,38 @@ body {
 @media (display-mode: standalone), (display-mode: fullscreen) {
   html,
   body {
-    height: 100vh;
+    height: var(--app-height, 100vh);
   }
+}
+
+/* Nothing may stick out to the right on phones: an overflowing bar looks wider
+   than the screen and lets the whole page pan sideways. clip (not hidden) does
+   not turn the page into a scroll container. */
+html,
+body {
+  overflow-x: clip;
+}
+
+/* iOS zooms the whole page in when an editable field under 16px gets focus, and
+   the zoom-out afterwards re-triggers the short-viewport bug above. Keep every
+   field and the code editor at 16px minimum on touch devices. */
+@media (pointer: coarse) {
+  input,
+  textarea,
+  select,
+  .cm-content,
+  [contenteditable] {
+    font-size: max(1em, 16px) !important;
+  }
+}
+
+/* Horizontal toolbars scroll inside themselves instead of spilling out of the
+   screen; without the scrollbar. */
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
 }
 
 /* Lift bottom-anchored widgets off the iOS home indicator. The inset is capped at

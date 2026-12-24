@@ -303,7 +303,7 @@
 					{/if}
 				</div>
 
-				<div class="flex items-center gap-0.5 whitespace-nowrap text-[13px] font-medium text-[var(--color-ink-muted)] -ml-1 action-menu-container">
+				<div class="flex min-w-0 flex-wrap items-center gap-0.5 text-[13px] font-medium text-[var(--color-ink-muted)] -ml-1 action-menu-container">
 					<div class="relative">
 						<button 
 							onclick={(e) => { e.stopPropagation(); activeMenu = activeMenu === 'file' ? null : 'file'; }} 
